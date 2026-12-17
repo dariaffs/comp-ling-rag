@@ -9,3 +9,4 @@ __pycache__/
 /src/lists/
 /src/chunks.jsonl
 /src/chunks.tmp
+tests/

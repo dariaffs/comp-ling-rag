@@ -1,4 +1,3 @@
-"""Запуск из корня проекта: python src/loader.py"""
 import hashlib
 import json
 from pathlib import Path
@@ -9,16 +8,16 @@ from chunking import chunks
 formats = json.loads(Path("src/formats.json").read_text(encoding="utf-8"))
 files = sorted(Path("data").glob("*.pdf"))
 if not files:
-    raise ValueError("Нет PDF в data. Запустите python src/loader.py из корня проекта.")
+    raise ValueError()
 
-# Проверяем издание до сборки, чтобы не применить чужую разметку.
+# Проверяем издание до сборки, чтобы не применить чужую разметку
 documents = {}
 for pdf in files:
     digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
     if digest not in formats:
-        raise ValueError(f"Неизвестная вёрстка PDF: {pdf.name}")
+        raise ValueError()
     if digest in documents:
-        raise ValueError(f"Дубликат PDF: {pdf.name}")
+        raise ValueError()
     documents[digest] = pdf
 
 output = Path("output/chunks.jsonl")
@@ -47,5 +46,5 @@ with temporary.open("w", encoding="utf-8") as out:
                 count += 1
         print(pdf.name, "Работ:", len(articles), "Чанков:", count, flush=True)
 
-# Старый результат заменяется только после успешной обработки всех PDF.
+# старый результат заменяется только после успешной обработки всех PDF
 temporary.replace(output)

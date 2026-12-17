@@ -1,4 +1,3 @@
-"""Как найти статьи в разных изданиях конференций."""
 import re
 import subprocess
 import unicodedata
@@ -92,19 +91,16 @@ def read_mfk_2022(pages):
 
 
 def key(text):
-    """Для сравнения оставляем только буквы и цифры, латинскую e заменяем на русскую."""
     text = unicodedata.normalize("NFKD", text).lower().replace("e", "е")
     return "".join(c for c in text if c.isalnum())
 
 
 def locate(lines, row):
-    """Ищем начало статьи по заголовку или имени первого автора."""
     title = key(row["title"])
     author = key(row["author"].split(",")[0])
     if not title or not author:
-        raise ValueError("Не заполнен автор или заголовок")
+        raise ValueError()
 
-    # Заголовок может занимать несколько строк.
     parts = [key(line) for line in lines]
     text = "".join(parts)
     position = 0

@@ -1,4 +1,3 @@
-"""Собираем текст одной статьи и делим его на фрагменты."""
 import re
 
 
@@ -37,7 +36,6 @@ def sentence_ends(text):
 
 
 def spans(text, limit=1500, overlap=200):
-    """Перекрываем соседние чанки только целыми предложениями."""
     ends = sentence_ends(text)
     start = 0
     while len(text) - start > limit:
