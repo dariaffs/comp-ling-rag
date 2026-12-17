@@ -1,0 +1,11 @@
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
+
+/data/
+/backup/
+/output/
+/src/lists/
+/src/chunks.jsonl
+/src/chunks.tmp
