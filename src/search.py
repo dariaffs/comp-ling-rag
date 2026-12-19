@@ -50,33 +50,34 @@ while True:
     answer_format = {
         "type": "object",
         "properties": {
-            "points": {
+            "answer": {"type": "string"},
+            "evidence": {
                 "type": "array",
                 "items": {
                     "type": "object",
                     "properties": {
-                        "text": {"type": "string"},
                         "source": {"type": "integer", "enum": list(range(1, len(sources) + 1))},
                         "quote": {"type": "string"},
                     },
-                    "required": ["text", "source", "quote"],
+                    "required": ["source", "quote"],
                 },
             },
-            "missing": {"type": "string"},
         },
-        "required": ["points", "missing"],
+        "required": ["evidence", "answer"],
     }
 
     context = "\n\n".join(fragments)
     instruction = (
-        "Ты отвечаешь на вопросы по научным текстам. Пиши кратко и по-русски. "
-        "Используй только фрагменты, напрямую отвечающие на вопрос. "
-        "Сохраняй смысл примеров и их жанр: отличай пословицы, загадки и фразеологизмы. "
-        "Верни JSON с полями points и missing. В points запиши до трёх кратких тезисов. "
-        "У каждого тезиса укажи text, source (номер фрагмента) и quote "
-        "(дословную выдержку из этого фрагмента, которая подтверждает тезис). "
-        "В missing укажи, на какую часть вопроса во фрагментах нет ответа, "
-        "или оставь пустую строку, если ответ полный. Если сведений нет, оставь points пустым."
+        "Определи, о чём именно спрашивает пользователь. Сначала найди в фрагментах "
+        "прямое подтверждение ответа. Совпадение слов и общая тема не считаются подтверждением. "
+        "Для вопроса «почему» нужна явно названная причина. Описание слова или выражения "
+        "не объясняет физическое явление, к которому оно относится. "
+        "Верни JSON с полями evidence и answer. В evidence укажи номер источника и скопируй "
+        "точную выдержку из его текста для каждого существенного утверждения. "
+        "Если ни один фрагмент прямо не отвечает на вопрос, верни evidence: [] и answer: \"\". "
+        "Иначе напиши в answer один или два коротких абзаца по-русски своими словами. "
+        "Опирайся только на подтверждённые сведения. Если они отвечают лишь на часть вопроса, "
+        "скажи, чего не удалось выяснить. Не вставляй в answer цитаты, номера ссылок или список источников."
     )
 
 
@@ -109,21 +110,22 @@ while True:
         raise ValueError
 
     used_sources = set()
-    for point in answer["points"]:
-        number = point["source"]
-        quote = " ".join(point["quote"].split())
-        if not quote or quote not in " ".join(source_texts[number - 1].split()):
-            continue
-        print(f"\n{point['text']} [{number}]")
-        print(f"«{quote}»")
+    for evidence in answer["evidence"]:
+        number = evidence["source"]
+        quote = " ".join(evidence["quote"].casefold().split())
+        if (
+            type(number) is not int or not 1 <= number <= len(sources)
+            or not quote or quote not in " ".join(source_texts[number - 1].casefold().split())
+        ):
+            used_sources.clear()
+            break
         used_sources.add(number)
+    answer_text = answer["answer"].strip()
+    if not answer_text or not used_sources:
+        print("\nВ найденных фрагментах не удалось найти ответ на вопрос.")
+        continue
 
-    if answer["missing"]:
-        print(f"\n{answer['missing']}")
-    elif not used_sources:
-        print("\nНе удалось сформировать ответ с подтверждённой цитатой.")
-
-    if used_sources:
-        print("\nИсточники")
-        for number in sorted(used_sources):
-            print(sources[number - 1])
+    print(f"\n{answer_text}")
+    print("\nИсточники")
+    for number in sorted(used_sources):
+        print(sources[number - 1])
