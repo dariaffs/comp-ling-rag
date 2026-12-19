@@ -1,6 +1,5 @@
 import json
 import os
-from dotenv import load_dotenv
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
@@ -15,7 +14,6 @@ with open(CHUNKS_DIR) as f:
         chunks.append(f"{elem['title']}\n{elem['text']}")
 
 
-load_dotenv()
 
 model = SentenceTransformer(
     MODEL,
